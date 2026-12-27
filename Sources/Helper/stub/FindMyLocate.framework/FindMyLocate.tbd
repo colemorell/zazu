@@ -1,0 +1,47 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ x86_64-maccatalyst, arm64-maccatalyst, arm64e-maccatalyst ]
+install-name: '/System/Library/PrivateFrameworks/FindMyLocate.framework/Versions/A/FindMyLocate'
+exports:
+  - targets: [ x86_64-maccatalyst, arm64-maccatalyst, arm64e-maccatalyst ]
+    symbols: [
+      '_$s12FindMyLocate0C8PriorityO19backgroundProactiveyA2CmFWC',
+      '_$s12FindMyLocate0C8PriorityO4liveyA2CmFWC',
+      '_$s12FindMyLocate0C8PriorityO7shallowyA2CmFWC',
+      '_$s12FindMyLocate0C8PriorityOMa',
+      '_$s12FindMyLocate0C8PriorityOMn',
+      '_$s12FindMyLocate12ClientOriginO11messagesAppyA2CmFWC',
+      '_$s12FindMyLocate12ClientOriginOMa',
+      '_$s12FindMyLocate15FriendContainerV9followingSayAA0D0VGvg',
+      '_$s12FindMyLocate15FriendContainerVMa',
+      '_$s12FindMyLocate15FriendContainerVMn',
+      '_$s12FindMyLocate20LocationStreamChangeO7updatedyAcA0D0V_AA6HandleVtcACmFWC',
+      '_$s12FindMyLocate20LocationStreamChangeOMa',
+      '_$s12FindMyLocate20LocationStreamChangeOMn',
+      '_$s12FindMyLocate23FriendshipRequestResultVMa',
+      '_$s12FindMyLocate6FriendV6handleAA6HandleVvg',
+      '_$s12FindMyLocate6FriendVMa',
+      '_$s12FindMyLocate6HandleV10identifierSSvg',
+      '_$s12FindMyLocate6HandleV6withID06serverF015pushIdentifiers16expiresByGroupId07siblingI0ACSS_SSSgSaySSGSDySSSdGAJtcfC',
+      '_$s12FindMyLocate6HandleV8serverIDSSSgvg',
+      '_$s12FindMyLocate6HandleVMa',
+      '_$s12FindMyLocate6HandleVMn',
+      '_$s12FindMyLocate7SessionC06sharedD06originAcA12ClientOriginO_tFZ',
+      '_$s12FindMyLocate7SessionC10allFriendsAA15FriendContainerVyYaKF',
+      '_$s12FindMyLocate7SessionC10allFriendsAA15FriendContainerVyYaKFTu',
+      '_$s12FindMyLocate7SessionC20sendFriendshipInvite2to4from11isFromGroupAA0F13RequestResultVAA6HandleV_AKSgSbtYaKF',
+      '_$s12FindMyLocate7SessionC20sendFriendshipInvite2to4from11isFromGroupAA0F13RequestResultVAA6HandleV_AKSgSbtYaKFTu',
+      '_$s12FindMyLocate7SessionC22stopRefreshingLocation10forHandles8priorityySayAA6HandleVG_AA0C8PriorityOtYaKF',
+      '_$s12FindMyLocate7SessionC22stopRefreshingLocation10forHandles8priorityySayAA6HandleVG_AA0C8PriorityOtYaKFTu',
+      '_$s12FindMyLocate7SessionC23startRefreshingLocation10forHandles8priorityScSyAA0G12StreamChangeOGSayAA6HandleVG_AA0C8PriorityOtYaKF',
+      '_$s12FindMyLocate7SessionC23startRefreshingLocation10forHandles8priorityScSyAA0G12StreamChangeOGSayAA6HandleVG_AA0C8PriorityOtYaKFTu',
+      '_$s12FindMyLocate7SessionCMa',
+      '_$s12FindMyLocate7SessionCMn',
+      '_$s12FindMyLocate8LocationV18horizontalAccuracySdvg',
+      '_$s12FindMyLocate8LocationV4date10Foundation4DateVvg',
+      '_$s12FindMyLocate8LocationV8latitudeSdvg',
+      '_$s12FindMyLocate8LocationV9longitudeSdvg',
+      '_$s12FindMyLocate8LocationVMa',
+      '_$s12FindMyLocate8LocationVMn'
+    ]
+...

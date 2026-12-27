@@ -1,0 +1,14 @@
+{
+  "server": "http://127.0.0.1:8787",
+  "allow": [],
+  "dryRun": false,
+  "readReceipts": true,
+  "typing": true,
+  "linkCards": false,
+  "helper": false,
+  "location": false,
+  "phoneLocation": false,
+  "contacts": false,
+  "voice": false,
+  "shareName": false
+}

@@ -1,0 +1,178 @@
+#!/bin/sh
+set -eu
+root=$(cd "$(dirname "$0")" && pwd)
+app=/Applications/Zazu.app
+label=com.colemorell.zazu
+plist="$HOME/Library/LaunchAgents/$label.plist"
+support="$HOME/Library/Application Support/Zazu"
+phone="$support/phone"
+phone_label=$label.phone
+phone_plist="$HOME/Library/LaunchAgents/$phone_label.plist"
+log="$HOME/Library/Logs/Zazu.log"
+domain="gui/$(id -u)"
+
+installed() { [ -d "$app" ] || { echo "run ./zazu install first" >&2; exit 1; }; }
+
+through_app() {
+  installed
+  out=$(mktemp -t zazu)
+  open -n -W --stdout "$out" --stderr "$out" "$app" --args "$1" || true
+  cat "$out"
+  rm -f "$out"
+}
+
+stop() { launchctl bootout "$domain/$1" 2>/dev/null || true; }
+
+write_agent() {
+  name=$1
+  out_file=$2
+  shift 2
+  mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+  touch "$out_file"
+  chmod 600 "$out_file"
+  {
+    cat <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$name</string>
+  <key>ProgramArguments</key>
+  <array>
+PLIST
+    for word in "$@"; do
+      printf '    <string>%s</string>\n' "$(printf '%s' "$word" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
+    done
+    cat <<PLIST
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>$out_file</string>
+  <key>StandardErrorPath</key><string>$out_file</string>
+</dict>
+</plist>
+PLIST
+  } > "$HOME/Library/LaunchAgents/$name.plist"
+  stop "$name"
+  tries=0
+  until launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$name.plist" 2>/dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 15 ] || { echo "macOS did not start $name" >&2; return 1; }
+    sleep 1
+  done
+}
+
+phone_tool() {
+  for tool in "$(command -v pymobiledevice3 || true)" "$HOME/.local/bin/pymobiledevice3" /opt/homebrew/bin/pymobiledevice3 /usr/local/bin/pymobiledevice3; do
+    [ -n "$tool" ] && [ -x "$tool" ] && { echo "$tool"; return; }
+  done
+  echo "pymobiledevice3 is missing: pipx install pymobiledevice3" >&2
+  return 1
+}
+
+remove_phone() {
+  stop "$phone_label"
+  rm -f "$phone_plist" "$phone/target" "$phone/state.json"
+}
+
+set_phone() {
+  [ -f "$phone_plist" ] || { echo "run ./zazu phone on first" >&2; return 1; }
+  request="$$-$(date +%s)"
+  printf '%s %s\n' "$1" "$request" > "$phone/target.new"
+  mv "$phone/target.new" "$phone/target"
+  tries=0
+  while [ "$tries" -lt 70 ]; do
+    sleep 1
+    tries=$((tries + 1))
+    said=$(cat "$phone/state.json" 2>/dev/null || true)
+    case "$said" in
+      *"\"$request\""*'"held"'*) echo "done"; return 0 ;;
+      *"\"$request\""*'"failed"'*) break ;;
+    esac
+  done
+  echo "the phone did not take it. See ~/Library/Logs/Zazu-phone.log" >&2
+  return 1
+}
+
+case "${1:-}" in
+  install)
+    "$root/scripts/build.sh"
+    stop "$label"
+    rm -rf /Applications/Zazu.app
+    ditto "$root/build/Zazu.app" "$app"
+    [ ! -f "$phone_plist" ] || launchctl kickstart -k "$domain/$phone_label" || true
+    mkdir -p "$support"
+    chmod 700 "$support"
+    [ -f "$support/config.json" ] || cp "$root/examples/config.json" "$support/config.json"
+    chmod 600 "$support/config.json"
+    echo "installed $app"
+    echo "settings: $support/config.json"
+    ;;
+  start)
+    installed
+    write_agent "$label" "$log" "$app/Contents/MacOS/Zazu"
+    echo "started, log in $log"
+    ;;
+  stop)
+    stop "$label"
+    rm -f "$plist"
+    echo "stopped. If the helper was on, quit Messages to unload it"
+    ;;
+  doctor) through_app --doctor ;;
+  allow-voice) through_app --allow-voice ;;
+  new-token)
+    installed
+    "$app/Contents/MacOS/Zazu" --new-token
+    ;;
+  set-token)
+    installed
+    printf 'token: ' >&2
+    stty -echo 2>/dev/null || true
+    trap 'stty echo 2>/dev/null || true' EXIT
+    "$app/Contents/MacOS/Zazu" --set-token
+    ;;
+  phone)
+    case "${2:-}" in
+      on)
+        installed
+        tool=$(phone_tool)
+        mkdir -p "$phone"
+        chmod 700 "$support" "$phone"
+        write_agent "$phone_label" "$HOME/Library/Logs/Zazu-phone.log" /usr/bin/python3 \
+          "$app/Contents/Resources/hold_phone_location.py" "$phone" "$tool"
+        echo "on. Now choose a place: ./zazu phone LAT LNG"
+        ;;
+      off)
+        set_phone clear || echo "restart the phone to get its real location back" >&2
+        remove_phone
+        echo "off"
+        ;;
+      clear)
+        set_phone clear
+        ;;
+      *)
+        lat=${2:-} lng=${3:-}
+        for n in "$lat" "$lng"; do
+          printf '%s' "$n" | grep -Eq '^-?[0-9]{1,3}(\.[0-9]+)?$' || { echo "usage: ./zazu phone on | LAT LNG | clear | off" >&2; exit 2; }
+        done
+        awk -v a="$lat" -v b="$lng" 'BEGIN { exit !(a >= -90 && a <= 90 && b >= -180 && b <= 180) }' \
+          || { echo "latitude goes to 90 and longitude to 180" >&2; exit 2; }
+        set_phone "$lat $lng"
+        ;;
+    esac
+    ;;
+  log) tail -f "$log" ;;
+  uninstall)
+    stop "$label"
+    [ ! -f "$phone_plist" ] || set_phone clear || true
+    remove_phone
+    rm -f "$plist"
+    rm -rf /Applications/Zazu.app
+    echo "removed. Settings are still in $support"
+    ;;
+  *)
+    echo "usage: ./zazu install | start | stop | doctor | new-token | set-token | allow-voice | phone | log | uninstall" >&2
+    exit 2
+    ;;
+esac

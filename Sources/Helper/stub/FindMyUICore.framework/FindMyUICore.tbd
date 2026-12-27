@@ -1,0 +1,18 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ x86_64-maccatalyst, arm64-maccatalyst, arm64e-maccatalyst ]
+install-name: '/System/iOSSupport/System/Library/PrivateFrameworks/FindMyUICore.framework/Versions/A/FindMyUICore'
+exports:
+  - targets: [ x86_64-maccatalyst, arm64-maccatalyst, arm64e-maccatalyst ]
+    symbols: [
+      '_$s12FindMyUICore14MessagePayloadV15createMSMessageSo0G0CyF',
+      '_$s12FindMyUICore14MessagePayloadV2id4kind9timestamp15initialLocationACSS_AA21CompositeAppViewStateO14TranscriptInfoV4KindO10Foundation4DateVSgSo10CLLocationCSgtcfC',
+      '_$s12FindMyUICore14MessagePayloadV2idSSvg',
+      '_$s12FindMyUICore14MessagePayloadV4fromACSgSo9MSMessageC_tcfC',
+      '_$s12FindMyUICore14MessagePayloadV4kindAA21CompositeAppViewStateO14TranscriptInfoV4KindOvg',
+      '_$s12FindMyUICore14MessagePayloadV9timestamp10Foundation4DateVSgvg',
+      '_$s12FindMyUICore14MessagePayloadVMa',
+      '_$s12FindMyUICore14MessagePayloadVMn',
+      '_$s12FindMyUICore21CompositeAppViewStateO14TranscriptInfoV4KindOMa'
+    ]
+...
